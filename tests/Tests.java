@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 public final class Tests {
     public static void main(String[] args) throws Exception {
         link();
+        replug();
         detector();
         config();
         System.out.println("OK");
@@ -41,6 +42,13 @@ public final class Tests {
         eq(Link.Action.NONE, s.update(false, 9001, 0, 0));
     }
 
+    private static void replug() {
+        Link l = new Link();
+        eq(Link.Action.START, l.update(true, 0, 0, 8000));
+        eq(Link.Action.STOP, l.unplugged());
+        eq(Link.Action.START, l.update(true, 2000, 0, 8000));
+    }
+
     private static void detector() throws IOException {
         File sys = Files.createTempDirectory("sys").toFile();
         Detector d = new Detector(sys);
@@ -55,6 +63,10 @@ public final class Tests {
         put(sys, "class/udc/a/state", "suspended");
         eq(false, d.usbHost(false));
         eq(true, d.usbHost(true));
+        eq(false, d.usbPower());
+        put(sys, "class/power_supply/usb/type", "USB");
+        put(sys, "class/power_supply/usb/online", "1");
+        eq(true, d.usbPower());
         put(sys, "class/udc/a/state", "configured");
         eq(true, d.usbHost(false));
 

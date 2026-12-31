@@ -35,6 +35,7 @@ public final class Main {
         if (legacy) Log.i("Android 10: USB only, Ethernet tethering is not supported");
         Link usb = new Link();
         Link eth = new Link();
+        boolean hadPower = false;
         // Write the pid after successful init: ctl.sh relies on it to report errors.
         try (FileWriter w = new FileWriter(new File(dataDir, "daemon.pid"))) {
             w.write(new File("/proc/self").getCanonicalFile().getName());
@@ -45,9 +46,14 @@ public final class Main {
             Config c = Config.load(configFile);
             long now = System.nanoTime() / 1_000_000;
 
-            boolean usbPresent = c.usb && detector.usbHost(usb.connected());
-            apply(tether, Tethering.USB, "USB",
-                    usb.update(usbPresent, now, c.usbOnDelayMs, c.offDelayMs), usb, now);
+            // USB re-enumeration keeps power on, so losing power means the cable was pulled.
+            boolean power = detector.usbPower();
+            Link.Action usbAction = hadPower && !power
+                    ? usb.unplugged()
+                    : usb.update(c.usb && detector.usbHost(usb.connected()),
+                            now, c.usbOnDelayMs, c.offDelayMs);
+            hadPower = power;
+            apply(tether, Tethering.USB, "USB", usbAction, usb, now);
 
             String iface = c.ethernet && !legacy ? detector.ethernetWithCarrier(c.ethernetIface) : null;
             Link.Action action = eth.update(iface != null, now, c.ethOnDelayMs, c.offDelayMs);

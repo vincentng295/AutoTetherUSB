@@ -49,6 +49,16 @@ final class Link {
         return Action.NONE;
     }
 
+    /** The cable is definitely gone: reset now, without waiting for offDelay. */
+    Action unplugged() {
+        Action action = started ? Action.STOP : Action.NONE;
+        connected = false;
+        started = false;
+        attempts = 0;
+        changeSince = -1;
+        return action;
+    }
+
     void startFailed(long now) {
         started = false;
         nextTry = now + RETRY_MS;

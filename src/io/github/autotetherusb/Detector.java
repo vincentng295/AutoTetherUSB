@@ -33,6 +33,16 @@ final class Detector {
         return false;
     }
 
+    /** true while any USB or mains supply delivers power. */
+    boolean usbPower() {
+        for (File ps : list("class/power_supply")) {
+            String type = read(new File(ps, "type"));
+            if ((type.startsWith("USB") || type.equals("Mains"))
+                    && "1".equals(read(new File(ps, "online")))) return true;
+        }
+        return false;
+    }
+
     /** Name of an Ethernet interface that has a link, or null. */
     String ethernetWithCarrier(Pattern name) {
         for (File nif : list("class/net")) {
