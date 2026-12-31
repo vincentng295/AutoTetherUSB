@@ -2,8 +2,5 @@
 MODDIR=${0%/*}
 while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 5; done
 sleep 10
-# Stay off if the user turned it off with the Action button
-if [ -f /data/adb/autotetherusb/disabled ]; then
-  exit 0
-fi
-sh "$MODDIR/ctl.sh" start
+# The daemon always runs to receive commands; it stays idle if it was turned off.
+sh "$MODDIR/ctl.sh" boot

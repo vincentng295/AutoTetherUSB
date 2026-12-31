@@ -1,6 +1,6 @@
 id=autotetherusb
 name=AutoTetherUSB
-version=v1.1.0
-versionCode=10001
+version=v1.2.0
+versionCode=10200
 author=HuskyDG @vincentng295
 description=Automatically share the Internet over USB/Ethernet (Android 10+)

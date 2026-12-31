@@ -9,10 +9,26 @@ import java.util.regex.Pattern;
 
 public final class Tests {
     public static void main(String[] args) throws Exception {
+        // Fake daemon for tests/ctl.sh: answers on the pipe in args[0] until "quit".
+        if (args.length == 1) {
+            Control control = new Control(new File(args[0]));
+            String state = "running";
+            while (true) {
+                Control.Command c = control.next(20000);
+                if (c == null) break;
+                if (c.name.equals("stop")) state = "stopped";
+                if (c.name.equals("start")) state = "running";
+                control.reply(c, state);
+                if (c.name.equals("quit")) break;
+            }
+            control.close();
+            return;
+        }
         link();
         replug();
         detector();
         config();
+        command();
         System.out.println("OK");
     }
 
@@ -76,6 +92,14 @@ public final class Tests {
         eq(null, d.ethernetWithCarrier(p));
         put(sys, "class/net/eth0/carrier", "1");
         eq("eth0", d.ethernetWithCarrier(p));
+    }
+
+    private static void command() {
+        Control.Command c = new Control.Command(" status  42 ");
+        eq("status", c.name);
+        eq("42", c.id);
+        eq(null, new Control.Command("stop").id);
+        eq(null, new Control.Command("stop ../x").id);
     }
 
     private static void config() {

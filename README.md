@@ -11,7 +11,8 @@ Flash `AutoTetherUSB-vX.Y.Z.zip` in your root manager app, then reboot.
 - The module’s **Action** button: turn on/off (off persists across reboots). Requires a Magisk/KernelSU/APatch version that supports `action.sh`.
 - Config: `/data/adb/autotetherusb/config.properties`
 - Log: `/data/adb/autotetherusb/daemon.log`
-- Command line: `su -c 'sh /data/adb/modules/autotetherusb/ctl.sh status'`
+- Command line: `su -c 'sh /data/adb/modules/autotetherusb/ctl.sh status'` (also `start`, `stop`, `quit`)
+- Control pipe: `su -c 'echo stop > /mnt/runtime/autotetherusb/control'` (`start`, `stop`, `quit`). Add an ID, e.g. `status 1`, to get the answer in `reply.1` next to the pipe. Writing blocks if the daemon is not running.
 
 ## How it works
 A Java daemon runs as root through `app_process`:
