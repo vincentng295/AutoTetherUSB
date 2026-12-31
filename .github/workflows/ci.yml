@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: ShellCheck
+        run: shellcheck -s sh module/*.sh && shellcheck build.sh -e SC2046
+      - name: Build
+        run: |
+          chmod +x ./build.sh
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then ./build.sh "$GITHUB_REF_NAME"; else ./build.sh; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AutoTetherUSB
+          path: build/AutoTetherUSB-*.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: AutoTetherUSB
+      - run: gh release create "$GITHUB_REF_NAME" AutoTetherUSB-*.zip --repo "$GITHUB_REPOSITORY" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
